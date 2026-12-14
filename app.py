@@ -16,13 +16,13 @@ st.write("Kullanici davranis bilgilerine gore profili benzer kullanici grubuna a
 with st.form("profile"):
     row = {}
     cols = st.columns(2)
-    cats = {"Gender": sorted(DATA["Gender"].dropna().unique()), "Income Level": sorted(DATA["Income Level"].dropna().unique())}
     for i, name in enumerate(features):
         with cols[i % 2]:
-            if name in cats:
-                row[name] = st.selectbox(name, cats[name])
-            else:
+            if pd.api.types.is_numeric_dtype(DATA[name]):
                 row[name] = st.number_input(name, value=float(DATA[name].median()))
+            else:
+                choices = sorted(DATA[name].dropna().astype(str).unique())
+                row[name] = st.selectbox(name, choices)
     submit = st.form_submit_button("Profili sinifla", type="primary")
 if submit:
     cluster = int(model.predict(pd.DataFrame([row], columns=features))[0])
